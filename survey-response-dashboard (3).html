@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Survey Response Dashboard</title>
+<meta name="claude:search" content="A dashboard of sample student survey responses. Filter by year and branch to update summary percentages, a donut chart, bar charts and a response table.">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:linear-gradient(135deg,#ffe3ec,#ece4ff 45%,#dcefff 75%,#def7ea);--card:#fffdfe;--ink:#2a2445;--muted:#645e80;--line:#ebe6f4;--bar:#8574d1;--pos:#1f7a57;--neu:#96611a;--neg:#b5364f;--t0:#ece7ff;--t1:#dcf5e9;--t2:#fff0d6;--t3:#ffe1e8;color-scheme:light;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:linear-gradient(135deg,#2b1c29,#221f36 45%,#172738 75%,#162c2a);--card:#211f31;--ink:#f0edf8;--muted:#b3adc8;--line:#39354d;--bar:#a99be8;--pos:#63d2a4;--neu:#efb866;--neg:#f38b9b;--t0:#2c2941;--t1:#1d352f;--t2:#3a2f22;--t3:#3d252f;color-scheme:dark}}
+:root[data-theme=dark]{--bg:linear-gradient(135deg,#2b1c29,#221f36 45%,#172738 75%,#162c2a);--card:#211f31;--ink:#f0edf8;--muted:#b3adc8;--line:#39354d;--bar:#a99be8;--pos:#63d2a4;--neu:#efb866;--neg:#f38b9b;--t0:#2c2941;--t1:#1d352f;--t2:#3a2f22;--t3:#3d252f;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:var(--bg) fixed;color:var(--ink);font:16px/1.45 Nunito,system-ui,sans-serif}
+main{max-width:1160px;margin:auto;padding:32px 16px}h1{margin:0;font-size:clamp(1.7rem,4vw,2.4rem);line-height:1.2}h2{margin:0 0 16px;font-size:1.15rem}p{margin:4px 0;color:var(--muted)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px;min-width:0;box-shadow:0 8px 24px #5b4a8a14}
+.filters{display:flex;flex-wrap:wrap;gap:14px;align-items:end;margin:20px 0;padding:16px 20px}label{display:grid;gap:4px;font-weight:700;flex:1 1 180px;max-width:260px}
+select,button{font:inherit;color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:9px 14px;background:var(--card)}button{cursor:pointer;font-weight:700;background:var(--t0)}:focus-visible{outline:3px solid var(--bar)}
+.grid{display:grid;gap:16px;margin-bottom:16px}.stats{grid-template-columns:repeat(4,1fr)}.charts{grid-template-columns:repeat(2,minmax(0,1fr))}.wide{grid-column:1/-1}
+.stat{background:var(--tint);border-color:transparent}.stat strong{display:block;font-size:2.7rem;line-height:1.2;font-variant-numeric:tabular-nums}.stat span{display:block;color:var(--muted)}
+.donut{display:flex;flex-wrap:wrap;gap:24px;align-items:center;justify-content:center}.donut svg{width:210px}.legend div{margin:8px 0}.legend i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:8px}
+svg{display:block;max-width:100%;margin:auto}svg text{fill:var(--ink);font-size:13px}.hit{cursor:pointer}.hit:hover,.hit:focus{opacity:.75}
+.tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--card);padding:6px 12px;border-radius:10px;font-size:14px;z-index:9;white-space:nowrap}
+.scroll{max-height:440px;overflow:auto}table{width:100%;border-collapse:collapse;text-align:left}th,td{padding:10px 8px;border-bottom:1px solid var(--line)}th{position:sticky;top:0;background:var(--card);color:var(--muted)}tbody tr:hover{background:var(--t0)}
+.findings{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}.findings b{font-size:1.4rem}
+.split{display:grid;grid-template-columns:40px 1fr 110px;gap:10px;align-items:center;margin:10px 0}.split>div{display:flex;gap:2px;height:22px;border-radius:99px;overflow:hidden}.split em{font-style:normal;text-align:right;font-size:14px}
+input{font:inherit;width:100%;max-width:340px;margin-bottom:10px;padding:9px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink)}.pager{display:flex;justify-content:space-between;align-items:center;margin-top:14px}button:disabled{opacity:.4;cursor:default}
+.pill{display:inline-block;padding:2px 10px;border-radius:99px;font-weight:700}
+@media(max-width:800px){.stats{grid-template-columns:repeat(2,1fr)}.charts{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:480px){.card{padding:14px}.stat strong{font-size:2rem}th,td{padding:8px 3px;font-size:13px}.pill{padding:2px 6px}}
+</style>
+</head>
+<body>
+<div id="root"><main>Loading dashboard…</main></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/htm@3.1.1/dist/htm.umd.js"></script>
+<script>
+const {useState}=React, html=htm.bind(React.createElement);
+const YEARS=[2023,2024,2025,2026], BRANCHES=['CSE','ECE','EEE','ME','CE'], TYPES=['Positive','Neutral','Negative'];
+const COLORS={Positive:'var(--pos)',Neutral:'var(--neu)',Negative:'var(--neg)'};
+const TOPICS=['Teaching quality','Lab facilities','Placements','Library','Campus life'];
+
+// Sample data: fixed seed, so it is identical on every load.
+// ME has no 2023 records, which demonstrates the empty state.
+let seed=42; const rand=()=>(seed=(seed*16807)%2147483647)/2147483647;
+const DATA=[];
+YEARS.forEach((year,y)=>BRANCHES.forEach((branch,b)=>{
+  if(year===2023&&branch==='ME')return;
+  const n=[12,10,8,7,6][b]+y*2+Math.floor(rand()*3);
+  for(let i=1;i<=n;i++){
+    const r=rand(), p=.45+y*.05;
+    DATA.push({id:`${String(year).slice(2)}${branch}${String(i).padStart(3,'0')}`,year,branch,
+      response:r<p?'Positive':r<p+.27?'Neutral':'Negative',topic:TOPICS[Math.floor(rand()*5)]});
+  }
+}));
+
+const count=(rows,key,val)=>rows.filter(r=>r[key]===val).length;
+const pct=(n,total)=>total?(n*100/total).toFixed(1)+'%':'0%';
+
+const Header=()=>html`<header><h1>Survey Response Dashboard</h1><p>Analyze survey responses by year and branch.</p></header>`;
+
+const Select=({label,all,options,value,onChange})=>html`<label>${label}
+  <select value=${value} onChange=${e=>onChange(e.target.value)}><option value="all">${all}</option>
+  ${options.map(o=>html`<option key=${o} value=${o}>${o}</option>`)}</select></label>`;
+
+const Filters=({year,branch,setYear,setBranch})=>html`<div className="card filters">
+  <${Select} label="Year" all="All Years" options=${YEARS} value=${year} onChange=${setYear}/>
+  <${Select} label="Branch" all="All Branches" options=${BRANCHES} value=${branch} onChange=${setBranch}/>
+  <button onClick=${()=>{setYear('all');setBranch('all')}}>Reset Filters</button></div>`;
+
+const StatCard=({label,value,note,color,tint})=>html`<div className="card stat" style=${{'--tint':tint}}><span>${label}</span><strong style=${{color}}>${value}</strong><span>${note}</span></div>`;
+
+const tipProps=(text,setTip)=>{
+  const show=e=>{const r=e.currentTarget.getBoundingClientRect();
+    setTip({text,x:e.clientX??r.x+r.width/2,y:e.clientY??r.y})};
+  return {className:'hit',tabIndex:0,'aria-label':text,onMouseMove:show,onClick:show,onFocus:show,
+    onMouseLeave:()=>setTip(null),onBlur:()=>setTip(null)};
+};
+
+function Donut({rows,setTip}){
+  let start=0; const C=2*Math.PI*70;
+  return html`<div className="card"><h2>Response distribution</h2><div className="donut">
+    <svg viewBox="0 0 200 200">${TYPES.map(t=>{const n=count(rows,'response',t),len=n/rows.length*C,off=-start;start+=len;
+      return n?html`<circle key=${t} ...${tipProps(`${t}: ${n} (${pct(n,rows.length)})`,setTip)} cx="100" cy="100" r="70" fill="none" stroke=${COLORS[t]} strokeWidth="34" strokeDasharray=${`${len} ${C-len}`} strokeDashoffset=${off} transform="rotate(-90 100 100)"/>`:null})}
+      <text x="100" y="100" textAnchor="middle" style=${{fontSize:30,fontWeight:700}}>${rows.length}</text>
+      <text x="100" y="120" textAnchor="middle">responses</text></svg>
+    <div className="legend">${TYPES.map(t=>html`<div key=${t}><i style=${{background:COLORS[t]}}/>${t}: <b>${pct(count(rows,'response',t),rows.length)}</b></div>`)}</div>
+  </div></div>`;
+}
+
+function BarChart({title,rows,field,keys,setTip,wide}){
+  const values=keys.map(k=>count(rows,field,k)), max=Math.max(...values,1), step=400/keys.length;
+  return html`<div className=${'card'+(wide?' wide':'')}><h2>${title}</h2>
+    <svg viewBox="0 0 400 220" width="100%" style=${{maxHeight:280}}>
+    <line x1="0" x2="400" y1="190" y2="190" stroke="var(--line)"/>
+    ${keys.map((k,i)=>{const h=values[i]/max*160,x=i*step+step*.2,mid=i*step+step/2;
+      return html`<g key=${k}><rect ...${tipProps(`${k}: ${values[i]} responses`,setTip)} x=${x} y=${190-h} width=${step*.6} height=${h} rx="4" fill="var(--bar)" fillOpacity=${.65+.35*values[i]/max}/>
+      <text x=${mid} y=${182-h} textAnchor="middle">${values[i]}</text><text x=${mid} y="210" textAnchor="middle">${k}</text></g>`})}
+    </svg></div>`;
+}
+
+function Findings({rows}){
+  const best=key=>{const g=[...new Set(rows.map(r=>r[key]))].map(k=>{const s=rows.filter(r=>r[key]===k);return{k,p:count(s,'response','Positive')/s.length}}).sort((a,b)=>b.p-a.p);return{n:g.length,...g[0]}};
+  const items=[['branch','branch'],['year','year'],['topic','category']].map(([key,name])=>({name,...best(key)})).filter(x=>x.n>1);
+  return html`<div className="grid findings">${items.map(x=>html`<div key=${x.name} className="card"><p>Most positive ${x.name}</p><b>${x.k}</b><span> ${(x.p*100).toFixed(1)}% positive</span></div>`)}</div>`;
+}
+
+const Breakdown=({rows,setTip})=>html`<div className="card wide"><h2>Sentiment by branch</h2>${BRANCHES.map(b=>{const s=rows.filter(r=>r.branch===b);
+  return s.length?html`<div key=${b} className="split"><b>${b}</b><div>${TYPES.map(t=>{const n=count(s,'response',t);return n?html`<span key=${t} ...${tipProps(`${b} ${t}: ${n} (${pct(n,s.length)})`,setTip)} style=${{width:n*100/s.length+'%',background:COLORS[t]}}/>`:null})}</div><em>${pct(count(s,'response','Positive'),s.length)} positive</em></div>`:null})}
+  <p>Green is positive, amber is neutral and red is negative.</p></div>`;
+
+function DataTable({rows:all}){
+  const [q,setQ]=useState(''), [page,setPage]=useState(0);
+  const found=all.filter(r=>`${r.id} ${r.topic} ${r.response}`.toLowerCase().includes(q.trim().toLowerCase()));
+  const pages=Math.max(1,Math.ceil(found.length/12)), rows=found.slice(page*12,page*12+12);
+  return html`<section className="card"><h2>Survey responses (${found.length})</h2>
+  <input type="search" aria-label="Search responses" placeholder="Search ID, category or response" value=${q} onChange=${e=>{setQ(e.target.value);setPage(0)}}/><div className="scroll"><table>
+  <thead><tr><th>Student ID</th><th>Year</th><th>Branch</th><th>Response</th><th>Category</th></tr></thead>
+  <tbody>${rows.map(r=>html`<tr key=${r.id}><td>${r.id}</td><td>${r.year}</td><td>${r.branch}</td><td><span className="pill" style=${{color:COLORS[r.response],background:`var(--t${TYPES.indexOf(r.response)+1})`}}>${r.response}</span></td><td>${r.topic}</td></tr>`)}</tbody>
+  </table></div>${!found.length&&html`<p>No responses match your search.</p>`}
+  <div className="pager"><button disabled=${page===0} onClick=${()=>setPage(page-1)}>Previous</button><span>Page ${page+1} of ${pages}</span><button disabled=${page>=pages-1} onClick=${()=>setPage(page+1)}>Next</button></div></section>`;
+}
+
+function App(){
+  const [year,setYear]=useState('all'), [branch,setBranch]=useState('all'), [tip,setTip]=useState(null);
+  const change=set=>v=>{setTip(null);set(v)};
+  const rows=DATA.filter(r=>(year==='all'||r.year===Number(year))&&(branch==='all'||r.branch===branch));
+  return html`<main><${Header}/>
+    <${Filters} year=${year} branch=${branch} setYear=${change(setYear)} setBranch=${change(setBranch)}/>
+    <div className="grid stats"><${StatCard} label="Total Responses" value=${rows.length} note=${`of ${DATA.length} records`} tint="var(--t0)"/>
+      ${TYPES.map(t=>html`<${StatCard} key=${t} label=${t+' Responses'} value=${pct(count(rows,'response',t),rows.length)} note=${count(rows,'response',t)+' responses'} color=${COLORS[t]} tint=${`var(--t${TYPES.indexOf(t)+1})`}/>`)}</div>
+    ${rows.length?html`<${Findings} rows=${rows}/><div className="grid charts">
+        <${Donut} rows=${rows} setTip=${setTip}/>
+        <${BarChart} title="Responses by year" rows=${rows} field="year" keys=${YEARS} setTip=${setTip}/>
+        <${BarChart} title="Responses by branch" rows=${rows} field="branch" keys=${BRANCHES} setTip=${setTip} wide/>
+        <${Breakdown} rows=${rows} setTip=${setTip}/>
+      </div><${DataTable} key=${year+branch} rows=${rows}/>`
+    :html`<div className="card" role="status">No survey responses found for the selected filters.</div>`}
+    ${tip&&html`<div className="tip" style=${{left:Math.max(8,Math.min(tip.x+12,window.innerWidth-190)),top:tip.y-40}}>${tip.text}</div>`}
+  </main>`;
+}
+ReactDOM.createRoot(document.getElementById('root')).render(html`<${App}/>`);
+</script>
+</body>
+</html>
